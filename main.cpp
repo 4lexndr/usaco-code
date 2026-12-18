@@ -44,68 +44,71 @@ int main() {
   bool is_starting_run = false;
   int run_length = 0;
   for (int i = 0; i < N; i++) {
-    out(min_want, run_length, is_starting_run, in_run);
     // still in a run or beginning run
     if (infected[i] == '1') {
       in_run = true;
       run_length++; 
       if (i == 0) {
         is_starting_run = true;
-        continue;
       } 
-      if (i == N - 1) {
+      else if (i == N - 1) {
         int want = std::min(run_length - 1, run_length <= 2 ? 0 : (run_length - 1) / 2);
         min_want = std::min(want, min_want);
-        continue;
       }
     }
     // just ended a run? 
-    if (infected[i] == '0' && in_run) {
+    else if (infected[i] == '0' && in_run) {
       in_run = false;
       if (is_starting_run) {
         int want = std::min(run_length - 1, run_length <= 2 ? 0 : (run_length - 1) / 2);
         min_want = std::min(want, min_want);
         run_length = 0;
         is_starting_run = false;
-        continue;
       } else {
         int want = run_length == 2 ? 2 : std::ceil(run_length / 2);
         min_want = std::min(want, min_want);
         run_length = 0;
-        continue;
       }
     }
     else { in_run = false; }
+    out("min_want: ", min_want, "run_length: ", run_length, "is_starting_run: ", is_starting_run, "in_run: ", in_run);
   }
 
-  out_(min_want);
+  what(min_want);
+
+  if (min_want == 0) {
+    for (int i = 0; i < N; i++) {
+      if (infected[i] == '1') {
+        total++;
+      }
+    }
+    cout << total;
+    return 0;
+  }
 
   // for each block
   int block_length = 0;
   in_run = false;
   for (int i = 0; i < N; i++) {
-    if (infected[i] == '0' || i == N - 1) {
-      if (!in_run) {
-        continue;
-      }
-      // just finished a run / at end of string? 
-      // rem = internal_consecutive_block
-      if (infected[i] == '1') { block_length++; }
-      int rem = block_length - 2 * min_want;
-      if (rem - 2 < 2 * min_want) {
-        //out_(block_length);
-        total += block_length % 2 == 0 ? 2 : 1;
+    // still in a run or beginning a run
+    if (infected[i] == '1') {
+      block_length++;
+      in_run = true;
+    }
+    // just ended a run? 
+    else if (infected[i] == '0' && in_run) {
+      in_run = false;
+      int rem = block_length - (2 * min_want);
+      if (rem - 2 < (2 * min_want)) {
+        total += block_length - (2 * min_want);
       } else {
-        int to_fill = rem - 2 - 2 * min_want;
-        int internal_block = min_want * 2 + 1;
+        int to_fill = rem - 2 - (2 * min_want);
+        const int internal_block = (2 * min_want) + 1;
         total += std::ceil(to_fill / internal_block);
       }
       block_length = 0;
-      continue;
-    } 
-    // currently in a run -> add 1 to block_length
-    block_length++;
-    in_run = true;
+    }
+    out("processing", infected[i], " | ", "total: ", total);
   }
 
   cout << total;
