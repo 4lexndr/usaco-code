@@ -65,12 +65,13 @@ int main() {
         run_length = 0;
         is_starting_run = false;
       } else {
-        int want = run_length == 2 ? 2 : std::ceil(run_length / 2);
+        int want = run_length % 2 == 0 ? (run_length - 2) / 2 : (run_length - 1) / 2;
         min_want = std::min(want, min_want);
         run_length = 0;
       }
     }
     else { in_run = false; }
+    what(run_length);
   }
 
   what(min_want);
@@ -98,15 +99,21 @@ int main() {
     }
     // just ended a run? 
     if ((infected[i] == '0' && in_run) || at_end) {
-      what(block_length); // 3
+      what(block_length); // 5
       in_run = false;
-      int rem = block_length - (2 * min_want); // 1
-      if (rem - 2 < (2 * min_want)) { // -1 < 2 (true)
+      int original = block_length - (2 * min_want); // 3
+      if (original - 2 <= 0) {
         what(total);
-        total += block_length - (2 * min_want); // 3 - 2 = 1
+        total += block_length - (2 * min_want);
         what(total);
-      } else {
-        int to_fill = rem - 2 - (2 * min_want);
+      }
+      else if (original - 2 < (2 * min_want)) { // 3 - 2 < 2 (true)
+        what(total);
+        total += block_length - (2 * min_want) - (original - 2);
+        what(total);
+      } 
+      else {
+        int to_fill = original - 2 - (2 * min_want);
         const int internal_block = (2 * min_want) + 1;
         total += (to_fill + internal_block - 1) / internal_block;
         total += 2;
