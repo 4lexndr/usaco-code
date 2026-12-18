@@ -71,7 +71,6 @@ int main() {
       }
     }
     else { in_run = false; }
-    out("min_want: ", min_want, "run_length: ", run_length, "is_starting_run: ", is_starting_run, "in_run: ", in_run);
   }
 
   what(min_want);
@@ -89,26 +88,31 @@ int main() {
   // for each block
   int block_length = 0;
   in_run = false;
+  bool at_end = false;
   for (int i = 0; i < N; i++) {
     // still in a run or beginning a run
     if (infected[i] == '1') {
       block_length++;
       in_run = true;
+      at_end = i == N - 1;
     }
     // just ended a run? 
-    else if (infected[i] == '0' && in_run) {
+    if ((infected[i] == '0' && in_run) || at_end) {
+      what(block_length); // 3
       in_run = false;
-      int rem = block_length - (2 * min_want);
-      if (rem - 2 < (2 * min_want)) {
-        total += block_length - (2 * min_want);
+      int rem = block_length - (2 * min_want); // 1
+      if (rem - 2 < (2 * min_want)) { // -1 < 2 (true)
+        what(total);
+        total += block_length - (2 * min_want); // 3 - 2 = 1
+        what(total);
       } else {
         int to_fill = rem - 2 - (2 * min_want);
         const int internal_block = (2 * min_want) + 1;
-        total += std::ceil(to_fill / internal_block);
+        total += (to_fill + internal_block - 1) / internal_block;
+        total += 2;
       }
       block_length = 0;
     }
-    out("processing", infected[i], " | ", "total: ", total);
   }
 
   cout << total;
