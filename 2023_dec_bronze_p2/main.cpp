@@ -11,7 +11,8 @@ typedef vector<int> vi;
 
 #define all(x) begin(x), end(x)
 #define rall(x) (x).rbegin(), (x).rend()
-#define what(x) out((#x), "is", (x))
+//#define what(x) out((#x), "is", (x))
+#define what(x) cout << ""
 
 void in() {}
 void outln() {}
@@ -44,23 +45,24 @@ int main() {
   bool is_starting_run = false;
   int run_length = 0;
   for (int i = 0; i < N; i++) {
-    // still in a run or beginning run
+    // still in a run or just starting run
     if (infected[i] == '1') {
       in_run = true;
       run_length++; 
       if (i == 0) {
         is_starting_run = true;
       } 
-      else if (i == N - 1) {
-        int want = std::min(run_length - 1, run_length <= 2 ? 0 : (run_length - 1) / 2);
+      if (i == N - 1) {
+        int want = run_length - 1; // can tolerate run_length - 1
         min_want = std::min(want, min_want);
+        what(min_want);
       }
     }
     // just ended a run? 
     else if (infected[i] == '0' && in_run) {
       in_run = false;
       if (is_starting_run) {
-        int want = std::min(run_length - 1, run_length <= 2 ? 0 : (run_length - 1) / 2);
+        int want = run_length - 1; // can tolerate run_length - 1
         min_want = std::min(want, min_want);
         run_length = 0;
         is_starting_run = false;
@@ -89,35 +91,24 @@ int main() {
   // for each block
   int block_length = 0;
   in_run = false;
+  is_starting_run = false;
   bool at_end = false;
   for (int i = 0; i < N; i++) {
     // still in a run or beginning a run
     if (infected[i] == '1') {
+      if (i == 0) {
+        is_starting_run = true;
+      }
       block_length++;
       in_run = true;
       at_end = i == N - 1;
     }
     // just ended a run? 
     if ((infected[i] == '0' && in_run) || at_end) {
-      what(block_length); // 5
+      what(block_length);
       in_run = false;
-      int original = block_length - (2 * min_want); // 3
-      if (original - 2 <= 0) {
-        what(total);
-        total += block_length - (2 * min_want);
-        what(total);
-      }
-      else if (original - 2 < (2 * min_want)) { // 3 - 2 < 2 (true)
-        what(total);
-        total += block_length - (2 * min_want) - (original - 2);
-        what(total);
-      } 
-      else {
-        int to_fill = original - 2 - (2 * min_want);
-        const int internal_block = (2 * min_want) + 1;
-        total += (to_fill + internal_block - 1) / internal_block;
-        total += 2;
-      }
+      const int internal_block = (2 * min_want) + 1;
+      total += std::ceil((double) block_length / internal_block);
       block_length = 0;
     }
   }
