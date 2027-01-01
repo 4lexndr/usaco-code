@@ -1,35 +1,45 @@
-//#include <bits/stdc++.h>
+// #include <bits/stdc++.h>
 #include <iostream>
+#include <vector>
+#include <set>
+#include <algorithm>
+#include <limits>
+
 using namespace std;
 
 // #define int long long
 
-#define print(x) (cerr << #x << " = " << (x) << '\n')
+constexpr int MIN_INT = std::numeric_limits<int>::min();
+constexpr int MAX_INT = std::numeric_limits<int>::max();
+constexpr long long MIN_LONG = std::numeric_limits<long long>::min();
+constexpr long long MAX_LONG = std::numeric_limits<long long>::max();
+
+#define print(x) (cerr << #x << " is " << (x) << '\n')
+#define newline (cout << "\n")
 // #define print(x) (cerr << "")
 
 template <typename... T> void in(T &...args) { (cin >> ... >> args); }
-
-template <bool end_newline = true, typename... T> void out(const T &...args) {
-  ((cout << args << ' '), ...);
-  if constexpr (end_newline) {
-    cout << "\n";
-  }
+template <typename... T> void outln(T &...args) { ((cout << args << '\n'), ...); }
+template <typename T, typename... Args>
+void out(const T& first, const Args&... rest) {
+    cout << first;
+    ((cout << ' ' << rest), ...);
 }
 
-template <typename... T> void outln(T &...args) {
-  ((cout << args << '\n'), ...);
+// comparator
+// use "std::sort(v.begin(), v.end(), cmp);"
+// where v is a vector
+bool cmp(int a, int b) {
+    return a > b;
 }
-
-#define PNAME ""
 
 signed main() {
-  ios::sync_with_stdio(false);
-  cin.tie(nullptr);
+  int t; in(t);
+  for (int _; _ < t; _++) {
+    int n;
+    in(n);
 
-  if (fopen(PNAME ".in", "r")) {
-    freopen(PNAME ".in", "r", stdin);
-    freopen(PNAME ".out", "w", stdout);
+
   }
-
   return 0;
 }
